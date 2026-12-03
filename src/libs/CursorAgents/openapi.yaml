@@ -1180,7 +1180,23 @@ components:
     EnvironmentRepoFile:
       type: object
       additionalProperties: false
-      description: "The file in a repository that an environment reads its configuration from."
+      description: |
+        The file in a repository that an environment reads its
+        configuration from. Omitted when the environment doesn't read a
+        file. Agents and Builds read the file when they start. Cursor
+        doesn't check that the file exists. When the file is missing,
+        empty, or unreadable, Builds fail and agents fall back to the
+        environment's saved configuration, or an empty one. A file that
+        isn't a valid configuration fails both.
+
+        In an environment with two or more repositories, the file's
+        repository is the primary repository. Without a file, the first
+        entry in `repos` is. An environment whose only repository holds
+        its configuration file is locked to that file, including one
+        created with `repoFile`: PATCH /v1/environments/{id} returns
+        `409 repo_file_environment_locked` for any otherwise valid request
+        that sends `environmentJson`, `repos`, or `repoFile`. To change its
+        configuration, edit the file, or create a new environment.
       required:
         - url
         - path
@@ -1193,6 +1209,70 @@ components:
         path:
           type: string
           minLength: 1
+          description: "Path of the configuration file in the repository."
+          example: '.cursor/environment.json'
+
+    CreateEnvironmentRepoFile:
+      type: object
+      additionalProperties: false
+      description: "A configuration file in one of the environment's repositories for the environment to read."
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          description: "URL of the repository that holds the configuration file. It must name one of `repos`, or the request returns `400 validation_error`. Repositories are compared by identity, so a trailing `.git` or slash, a missing scheme, a leading `www.`, or different letter case still match. For Bitbucket Server, send the repository's browse URL in both `repos` and `url`, not its clone URL."
+          example: 'https://github.com/your-org/your-repo'
+        path:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          default: '.cursor/environment.json'
+          description: "Path of the configuration file in the repository."
+          example: '.cursor/environment.json'
+
+    UpdateEnvironmentRepoFile:
+      type: object
+      nullable: true
+      additionalProperties: false
+      description: |
+        A configuration file in one of `repos` for the environment to
+        read, with the same fields and rules as `repoFile` on
+        POST /v1/environments, or `null` to stop reading a file. An object
+        replaces any file the environment read before. Leave `repoFile`
+        out to keep the current file. Send `repos` and `environmentJson`
+        with it, because a change to the configuration file saves the
+        whole configuration; `repoFile` without both returns
+        `400 validation_error`. To keep the current repositories and
+        configuration while setting or changing the file, send them from
+        GET /v1/environments/{id}, with `"{}"` when it returns no
+        `environmentJson`. With `null`, the environment uses the
+        `environmentJson` you send from then on, so send the file's
+        contents to keep what it configured.
+
+        `repos` follows its usual rules, so send the current list to
+        change only the file. A `url` that isn't one of `repos` returns
+        `400 validation_error`. Changing the file can change the primary
+        repository, and setting a file on a single-repository environment
+        locks it to that file (see `EnvironmentRepoFile`). A locked
+        environment returns `409 repo_file_environment_locked` for any
+        `repoFile`, including `null`.
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          description: "URL of the repository that holds the configuration file. It must name one of `repos`, matched as for POST /v1/environments."
+          example: 'https://github.com/your-org/your-repo'
+        path:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          default: '.cursor/environment.json'
           description: "Path of the configuration file in the repository."
           example: '.cursor/environment.json'
 
@@ -1278,6 +1358,8 @@ components:
           description: "Repositories in the environment."
           items:
             $ref: '#/components/schemas/EnvironmentRepo'
+        repoFile:
+          $ref: '#/components/schemas/EnvironmentRepoFile'
         createdAt:
           type: string
           format: date-time
@@ -1301,11 +1383,9 @@ components:
           required:
             - buildSettings
           properties:
-            repoFile:
-              $ref: '#/components/schemas/EnvironmentRepoFile'
             environmentJson:
               type: string
-              description: "The environment's latest saved configuration, its `environment.json`, as a JSON-encoded string."
+              description: "The environment's latest saved configuration, its `environment.json`, as a JSON-encoded string. Omitted when the environment has no saved configuration, such as one created with `repoFile`."
               example: '{"install": "pnpm install", "start": "sudo service docker start"}'
             versionId:
               type: string
@@ -1324,12 +1404,7 @@ components:
           type: array
           description: "Environments, most recently updated first. List items omit `environmentJson`, `versionId`, and `buildSettings`."
           items:
-            allOf:
-              - $ref: '#/components/schemas/Environment'
-              - type: object
-                properties:
-                  repoFile:
-                    $ref: '#/components/schemas/EnvironmentRepoFile'
+            $ref: '#/components/schemas/Environment'
         nextCursor:
           type: string
           minLength: 1
@@ -1338,11 +1413,18 @@ components:
     CreateEnvironmentRequest:
       type: object
       additionalProperties: false
+      description: "Send `environmentJson` or `repoFile`, not both. A request with both, or with neither, returns `400 validation_error`."
       required:
         - owner
         - name
         - repos
-        - environmentJson
+      oneOf:
+        - required: [environmentJson]
+          not:
+            required: [repoFile]
+        - required: [repoFile]
+          not:
+            required: [environmentJson]
       properties:
         owner:
           type: string
@@ -1365,12 +1447,16 @@ components:
           minLength: 1
           description: "The environment's `environment.json`, as a JSON-encoded string, using the same schema as a `.cursor/environment.json` file. An invalid configuration returns `400 validation_error`."
           example: '{"install": "pnpm install", "start": "sudo service docker start"}'
+        repoFile:
+          allOf:
+            - $ref: '#/components/schemas/CreateEnvironmentRepoFile'
+          description: "A configuration file in one of `repos` for the environment to read, in place of `environmentJson`. The new environment has no saved configuration, so GET /v1/environments/{id} returns its `repoFile` and no `environmentJson`. `EnvironmentRepoFile` describes how the environment uses the file, including the lock on a single-repository environment."
 
     UpdateEnvironmentRequest:
       type: object
       additionalProperties: false
       minProperties: 1
-      description: "Send `name`, `environmentJson`, `repos`, or any combination. `repos` requires `environmentJson`. A request applies every field it sends together, so either all of them change or none do. Send `buildSettings` on its own; a request that also sends `name`, `environmentJson`, or `repos` returns `400 validation_error`."
+      description: "Send `name`, `environmentJson`, `repos`, `repoFile`, or any combination. `repos` requires `environmentJson`, and `repoFile` requires both `repos` and `environmentJson`. A request applies every field it sends together, so either all of them change or none do. Send `buildSettings` on its own; a request that also sends `name`, `environmentJson`, `repos`, or `repoFile` returns `400 validation_error`."
       properties:
         name:
           type: string
@@ -1380,7 +1466,7 @@ components:
           example: 'Web app (staging)'
         environmentJson:
           type: string
-          description: "Replacement `environment.json`, as a JSON-encoded string, using the same schema as a `.cursor/environment.json` file. It replaces the whole configuration. An invalid configuration returns `400 validation_error`. If the environment reads its configuration from a file in its only repository, the request returns `409 repo_file_environment_locked`."
+          description: "Replacement `environment.json`, as a JSON-encoded string, using the same schema as a `.cursor/environment.json` file. It replaces the whole configuration. An invalid configuration returns `400 validation_error`. An environment locked to its configuration file (see `EnvironmentRepoFile`) returns `409 repo_file_environment_locked`."
           example: '{"install": "pnpm install --frozen-lockfile", "start": "sudo service docker start"}'
         repos:
           type: array
@@ -1392,7 +1478,7 @@ components:
             repository change saves the whole configuration; `repos` without
             `environmentJson` returns `400 validation_error`. To keep the
             current configuration, send the `environmentJson` from
-            GET /v1/environments/{id}.
+            GET /v1/environments/{id}, or `"{}"` when it returns none.
 
             Only environments with two or more repositories can change them,
             and they must keep at least two. Sending the current list
@@ -1401,20 +1487,21 @@ components:
             with fewer than two returns `409 environment_repo_edit_blocked`.
 
             When the environment reads its configuration from a repository
-            file (`repoFile` on GET /v1/environments/{id}), the file stays the
-            configuration source. The list must keep the `repoFile.url`
-            repository, or the request returns `409 repo_file_repo_removed`.
-            Repositories are compared by identity, so a trailing `.git` or
-            slash, a missing scheme, a leading `www.`, or GitHub letter case
-            still match. When the list names that repository in several forms,
-            the first entry is kept and the others dropped. For Bitbucket
-            Server, send the URL GET returns. An environment whose
-            only repository holds its configuration file returns
-            `409 repo_file_environment_locked` for any `repos`. Stored
-            repositories Cursor can't read return
+            file (`repoFile` on GET /v1/environments/{id}) and the request
+            doesn't send `repoFile`, the file stays the configuration source.
+            The list must then keep the `repoFile.url` repository, or the
+            request returns `409 repo_file_repo_removed`. Repositories are
+            compared as for `repoFile.url` on POST /v1/environments. When the
+            list names that repository in several forms, the first entry is
+            kept and the others dropped. For Bitbucket Server, send the URL
+            GET returns. An environment locked to its configuration file (see
+            `EnvironmentRepoFile`) returns `409 repo_file_environment_locked`
+            for any `repos`. Stored repositories Cursor can't read return
             `400 stored_repos_unreadable`.
           items:
             $ref: '#/components/schemas/EnvironmentRepo'
+        repoFile:
+          $ref: '#/components/schemas/UpdateEnvironmentRepoFile'
         buildSettings:
           $ref: '#/components/schemas/UpdateEnvironmentBuildSettings'
 
@@ -3398,7 +3485,7 @@ paths:
           $ref: '#/components/responses/InternalError'
     post:
       summary: Create an environment
-      description: "Create a saved environment. The `201` response is the new environment."
+      description: "Create a saved environment. Send its configuration in `environmentJson`, or point `repoFile` at a configuration file in one of `repos`. The `201` response is the new environment."
       operationId: createEnvironment
       requestBody:
         required: true
@@ -3406,6 +3493,26 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateEnvironmentRequest'
+            examples:
+              environmentJson:
+                summary: Send the configuration
+                value:
+                  owner: team
+                  name: 'Web app'
+                  repos:
+                    - url: 'https://github.com/your-org/your-web-app'
+                    - url: 'https://github.com/your-org/your-api'
+                  environmentJson: '{"install": "pnpm install", "start": "sudo service docker start"}'
+              repoFile:
+                summary: Read the configuration from a file in one of the repositories
+                value:
+                  owner: team
+                  name: 'Web app'
+                  repos:
+                    - url: 'https://github.com/your-org/your-web-app'
+                    - url: 'https://github.com/your-org/your-api'
+                  repoFile:
+                    url: 'https://github.com/your-org/your-web-app'
       responses:
         '201':
           description: "Environment created."
@@ -3465,7 +3572,7 @@ paths:
           $ref: '#/components/responses/InternalError'
     patch:
       summary: Update an environment
-      description: "Rename an environment, replace its configuration, replace its repositories, or any combination. A request applies every field it sends together, so either all of them change or none do. Change build settings with `buildSettings` in a request of its own. An environment that doesn't exist or isn't visible to the API key returns `404 environment_not_found`."
+      description: "Rename an environment, replace its configuration, replace its repositories, set or clear the configuration file it reads, or any combination. A request applies every field it sends together, so either all of them change or none do. Change build settings with `buildSettings` in a request of its own. An environment that doesn't exist or isn't visible to the API key returns `404 environment_not_found`."
       operationId: updateEnvironment
       parameters:
         - $ref: '#/components/parameters/EnvironmentId'
@@ -3475,11 +3582,30 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/UpdateEnvironmentRequest'
+            examples:
+              changeRepoFile:
+                summary: Read the configuration from a file in another repository
+                value:
+                  repos:
+                    - url: 'https://github.com/your-org/your-web-app'
+                    - url: 'https://github.com/your-org/your-api'
+                  environmentJson: '{"install": "pnpm install", "start": "sudo service docker start"}'
+                  repoFile:
+                    url: 'https://github.com/your-org/your-api'
+                    path: 'config/environment.json'
+              clearRepoFile:
+                summary: Stop reading a configuration file
+                value:
+                  repos:
+                    - url: 'https://github.com/your-org/your-api'
+                    - url: 'https://github.com/your-org/your-web-app'
+                  environmentJson: '{"install": "pnpm install", "start": "sudo service docker start"}'
+                  repoFile: null
       responses:
         '204':
           description: "Environment updated. The response has no body."
         '400':
-          description: "Validation error or malformed request body (`validation_error`), a repository Cursor can't reach (`repository_access`), or stored repositories Cursor can't read when the request sends `repos` (`stored_repos_unreadable`)."
+          description: "Validation error or malformed request body (`validation_error`), including `repoFile` without both `repos` and `environmentJson`, or with a `url` that isn't one of `repos`; a repository Cursor can't reach (`repository_access`); or stored repositories Cursor can't read when the request sends `repos` (`stored_repos_unreadable`)."
           content:
             application/json:
               schema:
@@ -3491,7 +3617,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: "The name is taken (`environment_name_conflict`), the environment can't make this repository change (`environment_repo_edit_blocked`), `repos` leaves out the repository that holds the configuration file (`repo_file_repo_removed`), or the environment is locked to its configuration file (`repo_file_environment_locked`)."
+          description: "The name is taken (`environment_name_conflict`), the environment can't make this repository change (`environment_repo_edit_blocked`), `repos` without `repoFile` leaves out the repository that holds the configuration file (`repo_file_repo_removed`), or the environment is locked to its configuration file (`repo_file_environment_locked`)."
           content:
             application/json:
               schema:

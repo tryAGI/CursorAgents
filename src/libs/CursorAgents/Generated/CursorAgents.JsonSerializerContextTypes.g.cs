@@ -418,63 +418,63 @@ namespace CursorAgents
         /// <summary>
         ///
         /// </summary>
-        public global::CursorAgents.EnvironmentBuildSettings? Type95 { get; set; }
+        public global::CursorAgents.CreateEnvironmentRepoFile? Type95 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::CursorAgents.EnvironmentBuildSettingsPullLatestCode? Type96 { get; set; }
+        public global::CursorAgents.UpdateEnvironmentRepoFile? Type96 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::CursorAgents.UpdateEnvironmentBuildSettings? Type97 { get; set; }
+        public global::CursorAgents.EnvironmentBuildSettings? Type97 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::CursorAgents.UpdateEnvironmentBuildSettingsPullLatestCode? Type98 { get; set; }
+        public global::CursorAgents.EnvironmentBuildSettingsPullLatestCode? Type98 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::CursorAgents.Environment? Type99 { get; set; }
+        public global::CursorAgents.UpdateEnvironmentBuildSettings? Type99 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::System.Guid? Type100 { get; set; }
+        public global::CursorAgents.UpdateEnvironmentBuildSettingsPullLatestCode? Type100 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::CursorAgents.EnvironmentOwner? Type101 { get; set; }
+        public global::CursorAgents.Environment? Type101 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::System.Collections.Generic.IList<global::CursorAgents.EnvironmentRepo>? Type102 { get; set; }
+        public global::System.Guid? Type102 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::CursorAgents.CreateEnvironmentResponse? Type103 { get; set; }
+        public global::CursorAgents.EnvironmentOwner? Type103 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::CursorAgents.GetEnvironmentResponse? Type104 { get; set; }
+        public global::System.Collections.Generic.IList<global::CursorAgents.EnvironmentRepo>? Type104 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::CursorAgents.GetEnvironmentResponseVariant2? Type105 { get; set; }
+        public global::CursorAgents.CreateEnvironmentResponse? Type105 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::CursorAgents.ListEnvironmentsResponse? Type106 { get; set; }
+        public global::CursorAgents.GetEnvironmentResponse? Type106 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::System.Collections.Generic.IList<global::CursorAgents.AllOf<global::CursorAgents.Environment, global::CursorAgents.ListEnvironmentsResponseItem>>? Type107 { get; set; }
+        public global::CursorAgents.GetEnvironmentResponseVariant2? Type107 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::CursorAgents.AllOf<global::CursorAgents.Environment, global::CursorAgents.ListEnvironmentsResponseItem>? Type108 { get; set; }
+        public global::CursorAgents.ListEnvironmentsResponse? Type108 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::CursorAgents.ListEnvironmentsResponseItem? Type109 { get; set; }
+        public global::System.Collections.Generic.IList<global::CursorAgents.Environment>? Type109 { get; set; }
         /// <summary>
         ///
         /// </summary>
@@ -859,7 +859,7 @@ namespace CursorAgents
         /// <summary>
         ///
         /// </summary>
-        public global::System.Collections.Generic.List<global::CursorAgents.AllOf<global::CursorAgents.Environment, global::CursorAgents.ListEnvironmentsResponseItem>>? ListType17 { get; set; }
+        public global::System.Collections.Generic.List<global::CursorAgents.Environment>? ListType17 { get; set; }
         /// <summary>
         ///
         /// </summary>

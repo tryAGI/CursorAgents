@@ -2,6 +2,17 @@
   "Examples": [
     {
       "Order": 1,
+      "Title": "Create an environment",
+      "Slug": "createenvironment",
+      "Description": "Create a saved environment. Send its configuration in \u0060environmentJson\u0060, or point \u0060repoFile\u0060 at a configuration file in one of \u0060repos\u0060. The \u0060201\u0060 response is the new environment.",
+      "Language": "csharp",
+      "Code": "using var client = new CursorAgentsClient(apiKey);\n\nvar request = global::System.Text.Json.JsonSerializer.Deserialize\u003Cglobal::CursorAgents.CreateEnvironmentRequest\u003E(\n    @\u0022{\n  \u0022\u0022owner\u0022\u0022: \u0022\u0022team\u0022\u0022,\n  \u0022\u0022name\u0022\u0022: \u0022\u0022Web app\u0022\u0022,\n  \u0022\u0022repos\u0022\u0022: [\n    {\n      \u0022\u0022url\u0022\u0022: \u0022\u0022https://github.com/your-org/your-web-app\u0022\u0022\n    },\n    {\n      \u0022\u0022url\u0022\u0022: \u0022\u0022https://github.com/your-org/your-api\u0022\u0022\n    }\n  ],\n  \u0022\u0022environmentJson\u0022\u0022: \u0022\u0022{\\u0022install\\u0022: \\u0022pnpm install\\u0022, \\u0022start\\u0022: \\u0022sudo service docker start\\u0022}\u0022\u0022\n}\u0022)!;\n\nvar response = await client.CreateEnvironmentAsync(\n    request: request\n);",
+      "Format": "sdk",
+      "OperationId": "createEnvironment",
+      "Setup": "This example assumes \u0060using CursorAgents;\u0060 is in scope and \u0060apiKey\u0060 contains the required credential."
+    },
+    {
+      "Order": 2,
       "Title": "Send a follow-up or steer",
       "Slug": "createrun",
       "Description": "Send a follow-up prompt to an existing active agent. Without\n\u0060delivery\u0060, the prompt starts a new run that uses the agent\u0027s\ncurrent conversation and workspace state, and only one run can\nbe active per agent at a time. With \u0060delivery: steer\u0060, the\nagent\u0027s running turn takes the prompt when it can, and otherwise\nthe prompt becomes the agent\u0027s next follow-up. On success, a\nsteer returns \u0060202\u0060 with no run object. \u0060delivery\u0060 says what\nhappened, and a \u0060steered\u0060 response can include \u0060runId\u0060.",
@@ -12,7 +23,7 @@
       "Setup": null
     },
     {
-      "Order": 2,
+      "Order": 3,
       "Title": "Create A User-Scoped Worker Token",
       "Slug": "createsubtoken",
       "Description": "Create a one-hour user-scoped token for a My Machines worker to run as an\nactive team member. Requires an agent-scoped team service account\nAPI key. User-scoped tokens can\u0027t mint other user-scoped tokens.",
@@ -23,7 +34,7 @@
       "Setup": "This example assumes \u0060using CursorAgents;\u0060 is in scope and \u0060apiKey\u0060 contains the required credential."
     },
     {
-      "Order": 3,
+      "Order": 4,
       "Title": "Stream an agent",
       "Slug": "streamagent",
       "Description": "Stream Server-Sent Events for an agent across all of its runs.\nUnlike the run stream, the stream stays open when a run ends and\ncarries runs the caller didn\u0027t start. It closes when the client\ndisconnects or the agent is archived. Event types are the run\nstream\u0027s, except:\n\n- \u0060status\u0060 carries \u0060{ agentId, status }\u0060: the status of the\n  agent\u0027s current run. A status change, including \u0060FINISHED\u0060,\n  doesn\u0027t close the stream.\n- There is no \u0060result\u0060 event.\n\nFor a Project coordinator, each message it sends is one\n\u0060assistant\u0060 event with the whole message, and its working notes\nand \u0060send_message\u0060 tool calls are left out.\n\nWithout a cursor, the stream starts where the agent\u0027s newest run\nstarted. Resume with the \u0060Last-Event-ID\u0060 header, or the\n\u0060lastEventId\u0060 query parameter for clients that can\u0027t set headers;\nan ID this agent\u0027s stream didn\u0027t send returns\n\u0060400 invalid_last_event_id\u0060. Cursor closes open streams when it\ndeploys, with no final event; reconnect with \u0060Last-Event-ID\u0060.\nWhen the agent is archived, the stream sends \u0060status\u0060 with\n\u0060CANCELLED\u0060, then \u0060done\u0060. Responses include the\n\u0060X-Cursor-Stream-Retention-Seconds\u0060 header; a \u0060Last-Event-ID\u0060\nolder than the retention window returns \u0060410 stream_expired\u0060.",
@@ -34,7 +45,7 @@
       "Setup": null
     },
     {
-      "Order": 4,
+      "Order": 5,
       "Title": "Stream a run",
       "Slug": "streamrun",
       "Description": "Stream Server-Sent Events for one run. Event types are\n\u0060status\u0060, \u0060assistant\u0060, \u0060thinking\u0060, \u0060tool_call\u0060,\n\u0060interaction_update\u0060, \u0060heartbeat\u0060, \u0060result\u0060, \u0060error\u0060, and\n\u0060done\u0060.\n\n- \u0060status\u0060 carries \u0060{ runId, status }\u0060. It has no \u0060id\u0060 line\n  and is replayed at the top of every reconnect.\n- \u0060result\u0060 carries \u0060{ runId, status, text?, durationMs?,\n  git? }\u0060; \u0060text\u0060 is the final assistant reply, \u0060durationMs\u0060\n  the wall-clock duration, and \u0060git\u0060 mirrors \u0060Run.git\u0060.\n- \u0060interaction_update\u0060 carries the richer SDK-shape update\n  used by the TypeScript SDK and is emitted alongside the\n  simplified events that share the same event id. Use this if\n  you want the full SDK stream; otherwise handle the simplified\n  events and ignore it.\n\nFor a Project coordinator, each message it sends is one\n\u0060assistant\u0060 event with the whole message, its working notes and\n\u0060send_message\u0060 tool calls are left out, and \u0060result.text\u0060 is the\nlast message it sent in the run.\n\nReconnect with the \u0060Last-Event-ID\u0060 header to resume after a\ndisconnect; the event ID must belong to the requested run\notherwise the endpoint returns \u0060400 invalid_last_event_id\u0060.\nResponses include the \u0060X-Cursor-Stream-Retention-Seconds\u0060\nheader; after the retention window the endpoint may return\n\u0060410 stream_expired\u0060. \u0060tool_call\u0060 event data uses the\n\u0060RunStreamToolCallData\u0060 schema.",
@@ -42,6 +53,17 @@
       "Code": "### Stream a run\n# @name streamRun\nGET {{host}}/v1/agents/{{id}}/runs/{{runId}}/stream\nAuthorization: Bearer {{token}}\nLast-Event-ID: {{Last-Event-ID}}\nAccept: application/json, text/event-stream\n\n## Responses\n# 200\n# Description: SSE stream of run events.\n# Content-Type: text/event-stream\n# 400\n# Description: Validation error or malformed request body.\n# Content-Type: application/json\n# 401\n# Description: Invalid, missing, or unsupported API key. When the API key fails authentication, the body has a top-level \u0060code\u0060 and \u0060message\u0060 instead of an \u0060error\u0060 object.\n# Content-Type: application/json\n# 403\n# Description: Authenticated but insufficient permissions, plan required, or feature unavailable.\n# Content-Type: application/json\n# 404\n# Description: Resource not found.\n# Content-Type: application/json\n# 410\n# Description: Stream retention window has elapsed (\u0060stream_expired\u0060).\n# Content-Type: application/json\n# 429\n# Description: Rate limit exceeded. Response includes \u0060Retry-After\u0060, \u0060X-RateLimit-Limit\u0060, \u0060X-RateLimit-Remaining\u0060, and \u0060X-RateLimit-Reset\u0060 headers.\n# Content-Type: application/json\n# 500\n# Description: Internal server error.\n# Content-Type: application/json",
       "Format": "http",
       "OperationId": "streamRun",
+      "Setup": null
+    },
+    {
+      "Order": 6,
+      "Title": "Update an environment",
+      "Slug": "updateenvironment",
+      "Description": "Rename an environment, replace its configuration, replace its repositories, set or clear the configuration file it reads, or any combination. A request applies every field it sends together, so either all of them change or none do. Change build settings with \u0060buildSettings\u0060 in a request of its own. An environment that doesn\u0027t exist or isn\u0027t visible to the API key returns \u0060404 environment_not_found\u0060.",
+      "Language": "http",
+      "Code": "### Update an environment\n# @name updateEnvironment\nPATCH {{host}}/v1/environments/{{id}}\nAuthorization: Bearer {{token}}\nContent-Type: application/json\nAccept: application/json\n\n{\n  \u0022repos\u0022: [\n    {\n      \u0022url\u0022: \u0022https://github.com/your-org/your-web-app\u0022\n    },\n    {\n      \u0022url\u0022: \u0022https://github.com/your-org/your-api\u0022\n    }\n  ],\n  \u0022environmentJson\u0022: \u0022{\\u0022install\\u0022: \\u0022pnpm install\\u0022, \\u0022start\\u0022: \\u0022sudo service docker start\\u0022}\u0022,\n  \u0022repoFile\u0022: {\n    \u0022url\u0022: \u0022https://github.com/your-org/your-api\u0022,\n    \u0022path\u0022: \u0022config/environment.json\u0022\n  }\n}\n\n## Responses\n# 204\n# Description: Environment updated. The response has no body.\n# 400\n# Description: Validation error or malformed request body (\u0060validation_error\u0060), including \u0060repoFile\u0060 without both \u0060repos\u0060 and \u0060environmentJson\u0060, or with a \u0060url\u0060 that isn\u0027t one of \u0060repos\u0060; a repository Cursor can\u0027t reach (\u0060repository_access\u0060); or stored repositories Cursor can\u0027t read when the request sends \u0060repos\u0060 (\u0060stored_repos_unreadable\u0060).\n# Content-Type: application/json\n# 401\n# Description: Invalid, missing, or unsupported API key. When the API key fails authentication, the body has a top-level \u0060code\u0060 and \u0060message\u0060 instead of an \u0060error\u0060 object.\n# Content-Type: application/json\n# 403\n# Description: Authenticated but insufficient permissions, plan required, or feature unavailable.\n# Content-Type: application/json\n# 404\n# Description: Resource not found.\n# Content-Type: application/json\n# 409\n# Description: The name is taken (\u0060environment_name_conflict\u0060), the environment can\u0027t make this repository change (\u0060environment_repo_edit_blocked\u0060), \u0060repos\u0060 without \u0060repoFile\u0060 leaves out the repository that holds the configuration file (\u0060repo_file_repo_removed\u0060), or the environment is locked to its configuration file (\u0060repo_file_environment_locked\u0060).\n# Content-Type: application/json\n# 429\n# Description: Rate limit exceeded. Response includes \u0060Retry-After\u0060, \u0060X-RateLimit-Limit\u0060, \u0060X-RateLimit-Remaining\u0060, and \u0060X-RateLimit-Reset\u0060 headers.\n# Content-Type: application/json\n# 500\n# Description: Internal server error.\n# Content-Type: application/json\n# 503\n# Description: Cursor couldn\u0027t reach your source control provider to check a repository (\u0060upstream_error\u0060). Retry after the number of seconds in \u0060Retry-After\u0060.\n# Content-Type: application/json",
+      "Format": "http",
+      "OperationId": "updateEnvironment",
       "Setup": null
     }
   ]

@@ -41,6 +41,26 @@ namespace CursorAgents
         public required global::System.Collections.Generic.IList<global::CursorAgents.EnvironmentRepo> Repos { get; set; }
 
         /// <summary>
+        /// The file in a repository that an environment reads its<br/>
+        /// configuration from. Omitted when the environment doesn't read a<br/>
+        /// file. Agents and Builds read the file when they start. Cursor<br/>
+        /// doesn't check that the file exists. When the file is missing,<br/>
+        /// empty, or unreadable, Builds fail and agents fall back to the<br/>
+        /// environment's saved configuration, or an empty one. A file that<br/>
+        /// isn't a valid configuration fails both.<br/>
+        /// In an environment with two or more repositories, the file's<br/>
+        /// repository is the primary repository. Without a file, the first<br/>
+        /// entry in `repos` is. An environment whose only repository holds<br/>
+        /// its configuration file is locked to that file, including one<br/>
+        /// created with `repoFile`: PATCH /v1/environments/{id} returns<br/>
+        /// `409 repo_file_environment_locked` for any otherwise valid request<br/>
+        /// that sends `environmentJson`, `repos`, or `repoFile`. To change its<br/>
+        /// configuration, edit the file, or create a new environment.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("repoFile")]
+        public global::CursorAgents.EnvironmentRepoFile? RepoFile { get; set; }
+
+        /// <summary>
         /// When the environment was created.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("createdAt")]
@@ -83,6 +103,23 @@ namespace CursorAgents
         /// Display name. Omitted when the environment has no name.<br/>
         /// Example: Web app
         /// </param>
+        /// <param name="repoFile">
+        /// The file in a repository that an environment reads its<br/>
+        /// configuration from. Omitted when the environment doesn't read a<br/>
+        /// file. Agents and Builds read the file when they start. Cursor<br/>
+        /// doesn't check that the file exists. When the file is missing,<br/>
+        /// empty, or unreadable, Builds fail and agents fall back to the<br/>
+        /// environment's saved configuration, or an empty one. A file that<br/>
+        /// isn't a valid configuration fails both.<br/>
+        /// In an environment with two or more repositories, the file's<br/>
+        /// repository is the primary repository. Without a file, the first<br/>
+        /// entry in `repos` is. An environment whose only repository holds<br/>
+        /// its configuration file is locked to that file, including one<br/>
+        /// created with `repoFile`: PATCH /v1/environments/{id} returns<br/>
+        /// `409 repo_file_environment_locked` for any otherwise valid request<br/>
+        /// that sends `environmentJson`, `repos`, or `repoFile`. To change its<br/>
+        /// configuration, edit the file, or create a new environment.
+        /// </param>
 #if NET7_0_OR_GREATER
         [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
 #endif
@@ -92,12 +129,14 @@ namespace CursorAgents
             global::System.Collections.Generic.IList<global::CursorAgents.EnvironmentRepo> repos,
             global::System.DateTime createdAt,
             global::System.DateTime updatedAt,
-            string? name)
+            string? name,
+            global::CursorAgents.EnvironmentRepoFile? repoFile)
         {
             this.Id = id;
             this.Name = name;
             this.Owner = owner;
             this.Repos = repos ?? throw new global::System.ArgumentNullException(nameof(repos));
+            this.RepoFile = repoFile;
             this.CreatedAt = createdAt;
             this.UpdatedAt = updatedAt;
         }

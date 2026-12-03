@@ -177,8 +177,6 @@ namespace CursorAgents
 
             typeof(global::CursorAgents.JsonConverters.OneOfJsonConverter<global::CursorAgents.CustomSubagentModel?, string, global::CursorAgents.ModelRef>),
 
-            typeof(global::CursorAgents.JsonConverters.AllOfJsonConverter<global::CursorAgents.Environment, global::CursorAgents.ListEnvironmentsResponseItem>),
-
             typeof(global::CursorAgents.JsonConverters.AllOfJsonConverter<global::CursorAgents.SecretVersion, object>),
 
             typeof(global::CursorAgents.JsonConverters.AllOfJsonConverter<global::CursorAgents.SecretVersion, object>),
@@ -380,6 +378,8 @@ namespace CursorAgents
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::CursorAgents.Agent>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.EnvironmentRepo))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.EnvironmentRepoFile))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.CreateEnvironmentRepoFile))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.UpdateEnvironmentRepoFile))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.EnvironmentBuildSettings))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.EnvironmentBuildSettingsPullLatestCode), TypeInfoPropertyName = "EnvironmentBuildSettingsPullLatestCode2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.UpdateEnvironmentBuildSettings))]
@@ -392,9 +392,7 @@ namespace CursorAgents
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.GetEnvironmentResponse), TypeInfoPropertyName = "GetEnvironmentResponse2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.GetEnvironmentResponseVariant2))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.ListEnvironmentsResponse))]
-    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::CursorAgents.AllOf<global::CursorAgents.Environment, global::CursorAgents.ListEnvironmentsResponseItem>>))]
-    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.AllOf<global::CursorAgents.Environment, global::CursorAgents.ListEnvironmentsResponseItem>), TypeInfoPropertyName = "AllOfEnvironmentListEnvironmentsResponseItem2")]
-    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.ListEnvironmentsResponseItem))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::CursorAgents.Environment>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.CreateEnvironmentRequest))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.CreateEnvironmentRequestOwner), TypeInfoPropertyName = "CreateEnvironmentRequestOwner2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.UpdateEnvironmentRequest))]
@@ -489,7 +487,7 @@ namespace CursorAgents
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::CursorAgents.Project>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::CursorAgents.Agent>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::CursorAgents.EnvironmentRepo>))]
-    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::CursorAgents.AllOf<global::CursorAgents.Environment, global::CursorAgents.ListEnvironmentsResponseItem>>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::CursorAgents.Environment>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::CursorAgents.StartEnvironmentBuildRef>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::CursorAgents.EnvironmentBuildRequestedRef>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::CursorAgents.EnvironmentBuildRepoCommit>))]

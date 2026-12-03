@@ -9,13 +9,7 @@ namespace CursorAgents
     public sealed partial class GetEnvironmentResponseVariant2
     {
         /// <summary>
-        /// The file in a repository that an environment reads its configuration from.
-        /// </summary>
-        [global::System.Text.Json.Serialization.JsonPropertyName("repoFile")]
-        public global::CursorAgents.EnvironmentRepoFile? RepoFile { get; set; }
-
-        /// <summary>
-        /// The environment's latest saved configuration, its `environment.json`, as a JSON-encoded string.<br/>
+        /// The environment's latest saved configuration, its `environment.json`, as a JSON-encoded string. Omitted when the environment has no saved configuration, such as one created with `repoFile`.<br/>
         /// Example: {"install": "pnpm install", "start": "sudo service docker start"}
         /// </summary>
         /// <example>{"install": "pnpm install", "start": "sudo service docker start"}</example>
@@ -49,11 +43,8 @@ namespace CursorAgents
         /// <param name="buildSettings">
         /// The environment's build settings. Whether agents pull the latest code when they start, and how long a build's install step can run.
         /// </param>
-        /// <param name="repoFile">
-        /// The file in a repository that an environment reads its configuration from.
-        /// </param>
         /// <param name="environmentJson">
-        /// The environment's latest saved configuration, its `environment.json`, as a JSON-encoded string.<br/>
+        /// The environment's latest saved configuration, its `environment.json`, as a JSON-encoded string. Omitted when the environment has no saved configuration, such as one created with `repoFile`.<br/>
         /// Example: {"install": "pnpm install", "start": "sudo service docker start"}
         /// </param>
         /// <param name="versionId">
@@ -65,11 +56,9 @@ namespace CursorAgents
 #endif
         public GetEnvironmentResponseVariant2(
             global::CursorAgents.EnvironmentBuildSettings buildSettings,
-            global::CursorAgents.EnvironmentRepoFile? repoFile,
             string? environmentJson,
             string? versionId)
         {
-            this.RepoFile = repoFile;
             this.EnvironmentJson = environmentJson;
             this.VersionId = versionId;
             this.BuildSettings = buildSettings ?? throw new global::System.ArgumentNullException(nameof(buildSettings));

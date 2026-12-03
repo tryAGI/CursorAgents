@@ -4,7 +4,7 @@
 namespace CursorAgents
 {
     /// <summary>
-    ///
+    /// Send `environmentJson` or `repoFile`, not both. A request with both, or with neither, returns `400 validation_error`.
     /// </summary>
     public sealed partial class CreateEnvironmentRequest
     {
@@ -38,8 +38,13 @@ namespace CursorAgents
         /// </summary>
         /// <example>{"install": "pnpm install", "start": "sudo service docker start"}</example>
         [global::System.Text.Json.Serialization.JsonPropertyName("environmentJson")]
-        [global::System.Text.Json.Serialization.JsonRequired]
-        public required string EnvironmentJson { get; set; }
+        public string? EnvironmentJson { get; set; }
+
+        /// <summary>
+        /// A configuration file in one of `repos` for the environment to read, in place of `environmentJson`. The new environment has no saved configuration, so GET /v1/environments/{id} returns its `repoFile` and no `environmentJson`. `EnvironmentRepoFile` describes how the environment uses the file, including the lock on a single-repository environment.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("repoFile")]
+        public global::CursorAgents.CreateEnvironmentRepoFile? RepoFile { get; set; }
 
         /// <summary>
         /// Additional properties that are not explicitly defined in the schema
@@ -64,6 +69,9 @@ namespace CursorAgents
         /// The environment's `environment.json`, as a JSON-encoded string, using the same schema as a `.cursor/environment.json` file. An invalid configuration returns `400 validation_error`.<br/>
         /// Example: {"install": "pnpm install", "start": "sudo service docker start"}
         /// </param>
+        /// <param name="repoFile">
+        /// A configuration file in one of `repos` for the environment to read, in place of `environmentJson`. The new environment has no saved configuration, so GET /v1/environments/{id} returns its `repoFile` and no `environmentJson`. `EnvironmentRepoFile` describes how the environment uses the file, including the lock on a single-repository environment.
+        /// </param>
 #if NET7_0_OR_GREATER
         [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
 #endif
@@ -71,12 +79,14 @@ namespace CursorAgents
             global::CursorAgents.CreateEnvironmentRequestOwner owner,
             string name,
             global::System.Collections.Generic.IList<global::CursorAgents.EnvironmentRepo> repos,
-            string environmentJson)
+            string? environmentJson,
+            global::CursorAgents.CreateEnvironmentRepoFile? repoFile)
         {
             this.Owner = owner;
             this.Name = name ?? throw new global::System.ArgumentNullException(nameof(name));
             this.Repos = repos ?? throw new global::System.ArgumentNullException(nameof(repos));
-            this.EnvironmentJson = environmentJson ?? throw new global::System.ArgumentNullException(nameof(environmentJson));
+            this.EnvironmentJson = environmentJson;
+            this.RepoFile = repoFile;
         }
 
         /// <summary>

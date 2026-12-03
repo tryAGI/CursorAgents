@@ -13,7 +13,7 @@ namespace CursorAgents
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("items")]
         [global::System.Text.Json.Serialization.JsonRequired]
-        public required global::System.Collections.Generic.IList<global::CursorAgents.AllOf<global::CursorAgents.Environment, global::CursorAgents.ListEnvironmentsResponseItem>> Items { get; set; }
+        public required global::System.Collections.Generic.IList<global::CursorAgents.Environment> Items { get; set; }
 
         /// <summary>
         /// Cursor for fetching the next page of results. A page can hold fewer items than `limit`, even none, so keep paging until it's absent. Omitted (not `null`) when there are no more pages.
@@ -40,7 +40,7 @@ namespace CursorAgents
         [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
 #endif
         public ListEnvironmentsResponse(
-            global::System.Collections.Generic.IList<global::CursorAgents.AllOf<global::CursorAgents.Environment, global::CursorAgents.ListEnvironmentsResponseItem>> items,
+            global::System.Collections.Generic.IList<global::CursorAgents.Environment> items,
             string? nextCursor)
         {
             this.Items = items ?? throw new global::System.ArgumentNullException(nameof(items));

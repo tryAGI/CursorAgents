@@ -43,7 +43,7 @@ namespace CursorAgents
 
         /// <summary>
         /// Create an environment<br/>
-        /// Create a saved environment. The `201` response is the new environment.
+        /// Create a saved environment. Send its configuration in `environmentJson`, or point `repoFile` at a configuration file in one of `repos`. The `201` response is the new environment.
         /// </summary>
         /// <param name="request"></param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
@@ -66,7 +66,7 @@ namespace CursorAgents
         }
         /// <summary>
         /// Create an environment<br/>
-        /// Create a saved environment. The `201` response is the new environment.
+        /// Create a saved environment. Send its configuration in `environmentJson`, or point `repoFile` at a configuration file in one of `repos`. The `201` response is the new environment.
         /// </summary>
         /// <param name="request"></param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
@@ -694,7 +694,7 @@ namespace CursorAgents
         }
         /// <summary>
         /// Create an environment<br/>
-        /// Create a saved environment. The `201` response is the new environment.
+        /// Create a saved environment. Send its configuration in `environmentJson`, or point `repoFile` at a configuration file in one of `repos`. The `201` response is the new environment.
         /// </summary>
         /// <param name="owner">
         /// `personal` creates an environment for the API key's user, and `team` creates one for the team.
@@ -710,6 +710,9 @@ namespace CursorAgents
         /// The environment's `environment.json`, as a JSON-encoded string, using the same schema as a `.cursor/environment.json` file. An invalid configuration returns `400 validation_error`.<br/>
         /// Example: {"install": "pnpm install", "start": "sudo service docker start"}
         /// </param>
+        /// <param name="repoFile">
+        /// A configuration file in one of `repos` for the environment to read, in place of `environmentJson`. The new environment has no saved configuration, so GET /v1/environments/{id} returns its `repoFile` and no `environmentJson`. `EnvironmentRepoFile` describes how the environment uses the file, including the lock on a single-repository environment.
+        /// </param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
         /// <param name="cancellationToken">The token to cancel the operation with</param>
         /// <exception cref="global::System.InvalidOperationException"></exception>
@@ -717,7 +720,8 @@ namespace CursorAgents
             global::CursorAgents.CreateEnvironmentRequestOwner owner,
             string name,
             global::System.Collections.Generic.IList<global::CursorAgents.EnvironmentRepo> repos,
-            string environmentJson,
+            string? environmentJson = default,
+            global::CursorAgents.CreateEnvironmentRepoFile? repoFile = default,
             global::CursorAgents.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default)
         {
@@ -727,6 +731,7 @@ namespace CursorAgents
                 Name = name,
                 Repos = repos,
                 EnvironmentJson = environmentJson,
+                RepoFile = repoFile,
             };
 
             return await CreateEnvironmentAsync(

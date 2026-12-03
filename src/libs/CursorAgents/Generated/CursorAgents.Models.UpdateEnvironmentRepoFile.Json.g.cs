@@ -2,7 +2,7 @@
 
 namespace CursorAgents
 {
-    public sealed partial class ListEnvironmentsResponseItem
+    public sealed partial class UpdateEnvironmentRepoFile
     {
         /// <summary>
         /// Serializes the current instance to a JSON string using the provided JsonSerializerContext.
@@ -47,20 +47,20 @@ namespace CursorAgents
         /// <summary>
         /// Deserializes a JSON string using the provided JsonSerializerContext.
         /// </summary>
-        public static global::CursorAgents.ListEnvironmentsResponseItem? FromJson(
+        public static global::CursorAgents.UpdateEnvironmentRepoFile? FromJson(
             string json,
             global::System.Text.Json.Serialization.JsonSerializerContext jsonSerializerContext)
         {
             return global::System.Text.Json.JsonSerializer.Deserialize(
                 json,
-                typeof(global::CursorAgents.ListEnvironmentsResponseItem),
-                jsonSerializerContext) as global::CursorAgents.ListEnvironmentsResponseItem;
+                typeof(global::CursorAgents.UpdateEnvironmentRepoFile),
+                jsonSerializerContext) as global::CursorAgents.UpdateEnvironmentRepoFile;
         }
 
         /// <summary>
         /// Deserializes a JSON string using the generated default JsonSerializerContext.
         /// </summary>
-        public static global::CursorAgents.ListEnvironmentsResponseItem? FromJson(
+        public static global::CursorAgents.UpdateEnvironmentRepoFile? FromJson(
             string json)
         {
             return FromJson(
@@ -75,7 +75,7 @@ namespace CursorAgents
         [global::System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved.")]
         [global::System.Diagnostics.CodeAnalysis.RequiresDynamicCode("JSON serialization and deserialization might require types that cannot be statically analyzed and might need runtime code generation. Use System.Text.Json source generation for native AOT applications.")]
 #endif
-        public static global::CursorAgents.ListEnvironmentsResponseItem? FromJson(
+        public static global::CursorAgents.UpdateEnvironmentRepoFile? FromJson(
             string json,
             global::System.Text.Json.JsonSerializerOptions? jsonSerializerOptions = null)
         {
@@ -86,7 +86,7 @@ namespace CursorAgents
                     global::CursorAgents.SourceGenerationContext.Default);
             }
 
-            return global::System.Text.Json.JsonSerializer.Deserialize<global::CursorAgents.ListEnvironmentsResponseItem>(
+            return global::System.Text.Json.JsonSerializer.Deserialize<global::CursorAgents.UpdateEnvironmentRepoFile>(
                 json,
                 jsonSerializerOptions);
         }
@@ -94,20 +94,20 @@ namespace CursorAgents
         /// <summary>
         /// Deserializes a JSON stream using the provided JsonSerializerContext.
         /// </summary>
-        public static async global::System.Threading.Tasks.ValueTask<global::CursorAgents.ListEnvironmentsResponseItem?> FromJsonStreamAsync(
+        public static async global::System.Threading.Tasks.ValueTask<global::CursorAgents.UpdateEnvironmentRepoFile?> FromJsonStreamAsync(
             global::System.IO.Stream jsonStream,
             global::System.Text.Json.Serialization.JsonSerializerContext jsonSerializerContext)
         {
             return (await global::System.Text.Json.JsonSerializer.DeserializeAsync(
                 jsonStream,
-                typeof(global::CursorAgents.ListEnvironmentsResponseItem),
-                jsonSerializerContext).ConfigureAwait(false)) as global::CursorAgents.ListEnvironmentsResponseItem;
+                typeof(global::CursorAgents.UpdateEnvironmentRepoFile),
+                jsonSerializerContext).ConfigureAwait(false)) as global::CursorAgents.UpdateEnvironmentRepoFile;
         }
 
         /// <summary>
         /// Deserializes a JSON stream using the generated default JsonSerializerContext.
         /// </summary>
-        public static global::System.Threading.Tasks.ValueTask<global::CursorAgents.ListEnvironmentsResponseItem?> FromJsonStreamAsync(
+        public static global::System.Threading.Tasks.ValueTask<global::CursorAgents.UpdateEnvironmentRepoFile?> FromJsonStreamAsync(
             global::System.IO.Stream jsonStream)
         {
             return FromJsonStreamAsync(
@@ -122,7 +122,7 @@ namespace CursorAgents
         [global::System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved.")]
         [global::System.Diagnostics.CodeAnalysis.RequiresDynamicCode("JSON serialization and deserialization might require types that cannot be statically analyzed and might need runtime code generation. Use System.Text.Json source generation for native AOT applications.")]
 #endif
-        public static global::System.Threading.Tasks.ValueTask<global::CursorAgents.ListEnvironmentsResponseItem?> FromJsonStreamAsync(
+        public static global::System.Threading.Tasks.ValueTask<global::CursorAgents.UpdateEnvironmentRepoFile?> FromJsonStreamAsync(
             global::System.IO.Stream jsonStream,
             global::System.Text.Json.JsonSerializerOptions? jsonSerializerOptions = null)
         {
@@ -133,7 +133,7 @@ namespace CursorAgents
                     global::CursorAgents.SourceGenerationContext.Default);
             }
 
-            return global::System.Text.Json.JsonSerializer.DeserializeAsync<global::CursorAgents.ListEnvironmentsResponseItem?>(
+            return global::System.Text.Json.JsonSerializer.DeserializeAsync<global::CursorAgents.UpdateEnvironmentRepoFile?>(
                 jsonStream,
                 jsonSerializerOptions);
         }

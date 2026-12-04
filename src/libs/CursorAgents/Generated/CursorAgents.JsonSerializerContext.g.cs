@@ -119,6 +119,10 @@ namespace CursorAgents
 
             typeof(global::CursorAgents.JsonConverters.EnvironmentActiveBuildFromUniversalImageTypeNullableJsonConverter),
 
+            typeof(global::CursorAgents.JsonConverters.EnvironmentBuildLogPageStatusJsonConverter),
+
+            typeof(global::CursorAgents.JsonConverters.EnvironmentBuildLogPageStatusNullableJsonConverter),
+
             typeof(global::CursorAgents.JsonConverters.EnvironmentHistoryEventKindJsonConverter),
 
             typeof(global::CursorAgents.JsonConverters.EnvironmentHistoryEventKindNullableJsonConverter),
@@ -180,6 +184,8 @@ namespace CursorAgents
             typeof(global::CursorAgents.JsonConverters.AllOfJsonConverter<global::CursorAgents.SecretVersion, object>),
 
             typeof(global::CursorAgents.JsonConverters.AllOfJsonConverter<global::CursorAgents.SecretVersion, object>),
+
+            typeof(global::CursorAgents.JsonConverters.OneOfJsonConverter<global::CursorAgents.AuthenticationError, global::CursorAgents.Error>),
 
             typeof(global::CursorAgents.JsonConverters.OneOfJsonConverter<global::CursorAgents.AuthenticationError, global::CursorAgents.Error>),
 
@@ -420,6 +426,8 @@ namespace CursorAgents
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.EnvironmentActiveBuildDiscriminatorType), TypeInfoPropertyName = "EnvironmentActiveBuildDiscriminatorType2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.EnvironmentActiveBuildFromBuildType), TypeInfoPropertyName = "EnvironmentActiveBuildFromBuildType2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.EnvironmentActiveBuildFromUniversalImageType), TypeInfoPropertyName = "EnvironmentActiveBuildFromUniversalImageType2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.EnvironmentBuildLogPage))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.EnvironmentBuildLogPageStatus), TypeInfoPropertyName = "EnvironmentBuildLogPageStatus2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.EnvironmentHistoryEvent))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.EnvironmentHistoryEventKind), TypeInfoPropertyName = "EnvironmentHistoryEventKind2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::CursorAgents.EnvironmentHistoryEventSource), TypeInfoPropertyName = "EnvironmentHistoryEventSource2")]
